@@ -1,3 +1,4 @@
+import { openRoom } from "./room.js";
 import css from "./study.css?inline";
 import {
   createElement,
@@ -74,7 +75,7 @@ export function openStudy(db, account, logout) {
   document.body.append(host);
   const root = host.attachShadow({ mode: "open" });
   root.innerHTML = `<style>${css}</style><header><nav><button data-act="home" class="brand">${icon(Sprout)}Study Nook</button><button data-act="boards">${icon(Trophy)}Leaderboards</button><button data-act="history" aria-label="History">${icon(History)}<span>History</span></button><button data-act="logout" title="Log out" aria-label="Log out">${icon(LogOut)}</button></nav></header>
- <main><div role="alert"></div><div id="active"></div><div id="view">Loading your courses…</div><section id="board" hidden></section></main>
+ <main><div role="alert"></div><div id="active"></div><div id="study-room"></div><div id="view">Loading your courses…</div><section id="board" hidden></section></main>
  <dialog aria-labelledby="label"><form><h2 id="label"></h2><p></p><input maxlength="120" aria-label="Name" required autocomplete="off"><footer><button type="button" data-act="cancel">Cancel</button><button class="solid" type="submit"></button></footer></form></dialog>`;
   const $ = (s) => root.querySelector(s);
   const dialog = $("dialog"),
@@ -111,6 +112,7 @@ export function openStudy(db, account, logout) {
           (active.running_since ? Math.max(0, Date.now() - base) : 0),
       );
   }
+  let room;
   async function timer(op = "status", target = null) {
     const result = await request(db.rpc("nook_timer", { op, target }));
     const session = result.session;
@@ -124,6 +126,14 @@ export function openStudy(db, account, logout) {
       ? `<article><div><small>${running ? "Studying" : "Paused"} · ${esc(active.path[0])}</small><h3>${esc(active.path[3])}</h3><p>${esc(active.path.slice(1, 3).join(" / "))}</p></div><time></time><div class="controls">${running ? btn("pause", icon(Pause) + "Pause") : btn("resume", icon(Play) + "Resume")}${btn("finish", icon(Square) + "Finish & save", "solid")}</div></article>`
       : "";
     tick();
+    if (!disposed && room?.id !== active?.id) {
+      room?.close();
+      room = undefined;
+      if (active)
+        room = openRoom($("#study-room"), db, active, () => {
+          if (!disposed) setTimeout(() => perform(refresh), 0);
+        });
+    }
     return session;
   }
   const board = $("#board");
@@ -400,7 +410,14 @@ export function openStudy(db, account, logout) {
         case "cancel":
           return dialog.close();
         case "logout":
-          return logout();
+          room?.close();
+          room = undefined;
+          try {
+            return await logout();
+          } catch (error) {
+            await timer();
+            throw error;
+          }
         case "refresh":
           path = [];
           mode = "browse";
@@ -468,6 +485,7 @@ export function openStudy(db, account, logout) {
     id: account.id,
     dispose() {
       disposed = true;
+      room?.close();
       clearInterval(interval);
       clearInterval(polling);
       clearTimeout(start);

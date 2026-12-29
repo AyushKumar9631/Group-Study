@@ -1,0 +1,262 @@
+:host {
+  display: block;
+  color: #183f34;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden],
+:empty#network,
+:empty#info {
+  display: none !important;
+}
+section {
+  display: grid;
+  grid-template-columns: minmax(245px, 34%) minmax(0, 1fr);
+  background: #fffefa;
+  border: 1px solid #dce5d9;
+  border-radius: 22px;
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+.people {
+  background: linear-gradient(140deg, #e5f0e0, #f2f5e9);
+  padding: 22px;
+  min-width: 0;
+}
+.title,
+button,
+.person,
+small,
+.controls,
+form {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.title,
+#toggle {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+#count,
+.initial {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  background: #d1e5d4;
+  width: 31px;
+  height: 31px;
+  flex: none;
+}
+#count {
+  margin-left: auto;
+  color: #235e49;
+}
+#online {
+  max-height: 200px;
+  overflow: auto;
+  margin: 15px 0;
+}
+.person {
+  padding: 6px 0;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.person:nth-child(even) .initial {
+  background: #f7e2c8;
+  color: #854727;
+}
+.person.speaking .initial {
+  outline: 3px solid #388d59;
+  outline-offset: -2px;
+}
+.person small {
+  margin-left: auto;
+  color: #486653;
+  gap: 4px;
+  flex: none;
+  font-size: 12px;
+}
+.person.speaking small {
+  color: #176c3a;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+  flex: none;
+}
+small svg {
+  width: 14px;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 650;
+  border: 0;
+  padding: 12px;
+  border-radius: 12px;
+  color: white;
+  background: #215a43;
+  justify-content: center;
+}
+button:hover {
+  background: #153e31;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+#join,
+#mute {
+  flex: 1;
+}
+#exit {
+  color: #8b3824;
+  background: #f6dace;
+}
+p,
+#network {
+  margin: 8px 0 0;
+  color: #475f54;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#hint {
+  text-align: center;
+}
+#network,
+#info {
+  color: #953a22;
+}
+#sound {
+  margin-top: 8px;
+}
+.chat {
+  min-width: 0;
+}
+#toggle {
+  width: 100%;
+  background: transparent;
+  color: inherit;
+  padding: 22px 24px;
+  border-radius: 0;
+  justify-content: flex-start;
+}
+#toggle:hover {
+  background: #f6f6ec;
+}
+#toggle svg:last-child {
+  margin-left: auto;
+}
+#toggle[aria-expanded="false"] svg:last-child {
+  transform: rotate(-90deg);
+}
+#unread {
+  font-size: 13px;
+  color: #94601c;
+}
+#thread {
+  padding: 0 22px 18px;
+}
+#log {
+  height: 210px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 6px;
+}
+.empty {
+  text-align: center;
+  margin: 70px auto;
+  color: #536d61;
+  font-size: 15px;
+}
+.line {
+  width: fit-content;
+  max-width: 88%;
+  margin-bottom: 12px;
+}
+.line small {
+  color: #597065;
+  font-size: 12px;
+  margin: 0 2px 4px;
+}
+.line div {
+  font-size: 15px;
+  line-height: 1.5;
+  background: #f4f1e7;
+  border-radius: 4px 15px 15px;
+  padding: 9px 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.own {
+  margin-left: auto;
+}
+.own small {
+  justify-content: flex-end;
+}
+.own div {
+  background: #daeeda;
+  border-radius: 15px 4px 15px 15px;
+}
+#typing {
+  height: 24px;
+  color: #547061;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+form {
+  padding: 5px 5px 5px 14px;
+  border: 1px solid #c9d8cb;
+  border-radius: 16px;
+}
+form:focus-within {
+  outline: 2px solid #53815e;
+}
+textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  resize: none;
+  min-width: 0;
+  flex: 1;
+  outline: none;
+}
+#send {
+  padding: 10px;
+}
+@media (max-width: 720px) {
+  section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .people {
+    padding: 16px;
+  }
+  #online {
+    max-height: 138px;
+    margin: 10px 0;
+  }
+  #toggle {
+    padding: 16px;
+  }
+  #log {
+    height: 180px;
+  }
+  #thread {
+    padding: 0 12px 12px;
+  }
+}
+.privacy {
+  font-size: 12px;
+  color: #597065;
+}
