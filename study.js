@@ -19,6 +19,7 @@ import {
   Sprout,
   BookMarked,
   Flower2,
+  Trophy,
 } from "lucide";
 
 const courses = ["BAMS", "MBBS"];
@@ -72,8 +73,8 @@ export function openStudy(db, account, logout) {
   const host = document.createElement("div");
   document.body.append(host);
   const root = host.attachShadow({ mode: "open" });
-  root.innerHTML = `<style>${css}</style><header><nav><button data-act="home" class="brand">${icon(Sprout)}Study Nook</button><button data-act="history">${icon(History)}History</button><button data-act="logout" title="Log out" aria-label="Log out">${icon(LogOut)}</button></nav></header>
- <main><div role="alert"></div><div id="active"></div><div id="view">Loading your courses…</div></main>
+  root.innerHTML = `<style>${css}</style><header><nav><button data-act="home" class="brand">${icon(Sprout)}Study Nook</button><button data-act="boards">${icon(Trophy)}Leaderboards</button><button data-act="history" aria-label="History">${icon(History)}<span>History</span></button><button data-act="logout" title="Log out" aria-label="Log out">${icon(LogOut)}</button></nav></header>
+ <main><div role="alert"></div><div id="active"></div><div id="view">Loading your courses…</div><section id="board" hidden></section></main>
  <dialog aria-labelledby="label"><form><h2 id="label"></h2><p></p><input maxlength="120" aria-label="Name" required autocomplete="off"><footer><button type="button" data-act="cancel">Cancel</button><button class="solid" type="submit"></button></footer></form></dialog>`;
   const $ = (s) => root.querySelector(s);
   const dialog = $("dialog"),
@@ -125,7 +126,137 @@ export function openStudy(db, account, logout) {
     tick();
     return session;
   }
+  const board = $("#board");
+  let boardScope,
+    boardPage = 0,
+    version = 0,
+    filters = [],
+    choices = [];
+  const scopeOf = (parts) => ({
+    course: parts[0]?.name ?? null,
+    id: parts.at(-1)?.id ?? null,
+    label: parts.at(-1)?.name ?? "Overall",
+  });
+  function row(r) {
+    const medal = r.place <= 3 ? "medal m" + r.place : "";
+    return `<tr class="${r.me ? "mine" : ""}"><td><span class="${medal}">${r.place}</span></td><td>${esc(r.name)}${r.me ? ' <span class="you">You</span>' : ""}</td><td>${duration(r.seconds * 1000)}</td></tr>`;
+  }
+  async function ranks() {
+    if (!boardScope || disposed) return;
+    const token = ++version;
+    const { course, id, label } = boardScope;
+    try {
+      const result = await request(
+        db.rpc("nook_leaderboard", {
+          p_course: course,
+          p_item: id,
+          p_page: boardPage,
+        }),
+      );
+      if (token !== version || disposed) return;
+      const { rows, count, mine } = result;
+      if (!rows.length && boardPage) {
+        boardPage = 0;
+        return ranks();
+      }
+      const pages = Math.ceil(count / 10);
+      const title = esc(label);
+      const content = `<div class="boardhead"><div><small>${icon(Trophy)} All-time leaderboard</small><h2>${title}</h2></div>${mine ? '<span class="place">Your rank · #' + mine + "</span>" : ""}<button data-rank="refresh" aria-label="Refresh rankings" title="Refresh rankings">${icon(RefreshCw)}</button></div>
+        ${count ? `<table aria-label="${title} leaderboard"><thead><tr><th>Rank</th><th>Student</th><th>Study time</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table>` : '<p class="empty">No study time yet. Start a timer to join this leaderboard.</p>'}
+        <div class="boardfoot"><span>${count} ${count === 1 ? "student" : "students"} · Updates every 15s</span>${pages > 1 ? `<div><button data-rank="previous" ${boardPage ? "" : "disabled"} aria-label="Previous rankings">‹</button>${boardPage + 1} / ${pages}<button data-rank="next" ${boardPage + 1 >= pages ? "disabled" : ""} aria-label="Next rankings">›</button></div>` : ""}</div>`;
+      if (board.innerHTML !== content) {
+        const focus = root.activeElement?.dataset.rank;
+        board.innerHTML = content;
+        if (focus)
+          board
+            .querySelector('[data-rank="' + focus + '"]')
+            ?.focus({ preventScroll: true });
+      }
+    } catch {
+      if (token === version)
+        board.innerHTML =
+          '<div class="boardhead">Rankings unavailable. <button data-rank="refresh">Retry</button></div>';
+    }
+  }
+  board.onclick = (e) => {
+    const button = e.target.closest("[data-rank]");
+    if (!button || button.disabled) return;
+    boardPage +=
+      button.dataset.rank === "next"
+        ? 1
+        : button.dataset.rank === "previous"
+          ? -1
+          : 0;
+    ranks();
+  };
+  async function children(parts) {
+    const d = parts.length;
+    const query = db
+      .from("nook_items")
+      .select("id,name")
+      .eq("course", parts[0].name)
+      .eq("depth", d)
+      .order("created_at")
+      .order("id");
+    return request(
+      d === 1
+        ? query.is("parent_id", null)
+        : query.eq("parent_id", parts.at(-1).id),
+    );
+  }
+  async function showFilters() {
+    choices = [courses.map((name) => ({ name }))];
+    for (let d = 1; d <= 3 && d <= filters.length; d++) {
+      const options = await children(filters.slice(0, d));
+      choices.push(options);
+      if (filters[d]) {
+        const match = options.find((o) => o.id === filters[d].id);
+        if (match) filters[d] = match;
+        else filters = filters.slice(0, d);
+      }
+    }
+    view.innerHTML =
+      btn("home", active ? "← Timer" : "← Courses", "back") +
+      '<h1>Leaderboards</h1><div class="filters">' +
+      levels
+        .map(
+          (name, d) =>
+            `<label>${name}<select data-filter="${d}" ${choices[d]?.length ? "" : "disabled"}><option value="">${d === 0 ? "All courses" : "All " + name.toLowerCase() + "s"}</option>${(choices[d] || []).map((o, i) => `<option value="${i}" ${filters[d]?.name === o.name ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select></label>`,
+        )
+        .join("") +
+      "</div>";
+  }
+  view.onchange = (e) => {
+    const select = e.target;
+    if (!select.matches("[data-filter]") || busy) return;
+    const d = Number(select.dataset.filter);
+    perform(async () => {
+      filters = filters.slice(0, d);
+      if (select.value !== "") filters.push(choices[d][Number(select.value)]);
+      await draw();
+      view
+        .querySelector('[data-filter="' + d + '"]')
+        ?.focus({ preventScroll: true });
+    });
+  };
   async function draw() {
+    version++;
+    boardScope = null;
+    board.hidden = true;
+    boardPage = 0;
+    const focus = active && mode === "browse";
+    if (mode === "boards") await showFilters();
+    else if (focus) view.replaceChildren();
+    else await drawContent();
+    if (mode === "history") return;
+    boardScope = focus
+      ? { course: active.path[0], id: active.topic_id, label: active.path[3] }
+      : scopeOf(mode === "boards" ? filters : path);
+    board.hidden = false;
+    board.innerHTML = '<p class="empty">Loading rankings…</p>';
+    ranks();
+  }
+  async function drawContent() {
     const depth = level();
     if (mode === "history") {
       const list = await request(
@@ -137,7 +268,7 @@ export function openStudy(db, account, logout) {
           .range(offset, offset + pageSize),
       );
       view.innerHTML =
-        btn("home", "← Courses", "back") +
+        btn("home", active ? "← Timer" : "← Courses", "back") +
         "<h1>Study history</h1>" +
         (list.length
           ? list
@@ -163,18 +294,7 @@ export function openStudy(db, account, logout) {
         `<div class="ready"><small>${icon(Timer)} Focus timer</small><h1>${esc(current().name)}</h1>${active ? "<p>Finish the current session before starting another.</p>" : btn("start", icon(Play) + "Start timer", "solid")}</div>`;
       return;
     }
-    let query = db
-      .from("nook_items")
-      .select("id,name")
-      .eq("course", path[0].name)
-      .eq("depth", depth)
-      .order("created_at")
-      .order("id");
-    items = await request(
-      depth === 1
-        ? query.is("parent_id", null)
-        : query.eq("parent_id", current().id),
-    );
+    items = await children(path);
     const noun = levels[depth].toLowerCase();
     view.innerHTML =
       crumb() +
@@ -243,6 +363,9 @@ export function openStudy(db, account, logout) {
       await fn();
     } catch (e) {
       view.replaceChildren();
+      version++;
+      boardScope = null;
+      board.hidden = true;
       $("[role=alert]").innerHTML =
         esc(
           e.code === "23505"
@@ -286,6 +409,10 @@ export function openStudy(db, account, logout) {
           mode = "browse";
           path = [];
           break;
+        case "boards":
+          mode = "boards";
+          filters = [];
+          break;
         case "history":
           mode = "history";
           offset = 0;
@@ -311,14 +438,16 @@ export function openStudy(db, account, logout) {
           return editor(act, items[i]);
         case "start":
           await timer("start", current().id);
-          path.pop();
+          path = [];
           break;
         case "pause":
         case "resume":
           await timer(act, active.id);
+          mode = "browse";
           break;
         case "finish":
           await timer(act, active.id);
+          mode = "browse";
           mode = "history";
           offset = 0;
           break;
@@ -330,6 +459,9 @@ export function openStudy(db, account, logout) {
     if (!document.hidden && !dialog.open) perform(refresh);
   };
   document.addEventListener("visibilitychange", sync);
+  const polling = setInterval(() => {
+    if (!document.hidden && !busy && !dialog.open) ranks();
+  }, 15000);
   const interval = setInterval(tick, 300);
   const start = setTimeout(() => perform(refresh), 0);
   return {
@@ -337,6 +469,7 @@ export function openStudy(db, account, logout) {
     dispose() {
       disposed = true;
       clearInterval(interval);
+      clearInterval(polling);
       clearTimeout(start);
       document.removeEventListener("visibilitychange", sync);
       host.remove();
