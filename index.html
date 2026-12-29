@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Study Nook</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <aside>
+    <div class="brand"><img src="/mark.svg" width="42" alt="">Study Nook</div>
+    <div class="feature">
+      <img src="/nook.svg" alt="">
+      <h2>Study better, <em>together.</em></h2>
+      <p>A quiet corner for you and your study group.</p>
+    </div>
+  </aside>
+  <section>
+    <div class="panel">
+      <h1 tabindex="-1">Welcome back!</h1>
+      <p id="intro">Log in to your study space.</p>
+      <form method="post">
+        <label id="nameRow" hidden>Full name
+          <span><i data-lucide="user"></i><input name="fullname" autocomplete="name" placeholder="Your name" maxlength="80"></span>
+        </label>
+        <label>Email address
+          <span><i data-lucide="mail"></i><input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></span>
+        </label>
+        <label for="password">Password</label>
+        <span><i data-lucide="lock"></i><input type="password" name="password" id="password" required autocomplete="current-password" placeholder="Enter your password"><button id="reveal" type="button" aria-label="Show password"><i data-lucide="eye"></i></button></span>
+        <button disabled class="primary"><b>Log in</b><i data-lucide="arrow-right"></i></button>
+      </form>
+      <p id="status" role="status"></p>
+      <p class="switch"><span>Don’t have an account?</span> <a href="#signup">Sign up</a></p>
+      <button class="primary" id="logout" hidden>Log out</button>
+      <noscript>Please enable JavaScript to use Study Nook.</noscript>
+    </div>
+  </section>
+</main>
+<script type="module" src="/main.js"></script>
+</body>
+</html>
