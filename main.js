@@ -9,6 +9,26 @@ const status = $("#status");
 const submit = $("form .primary");
 const url = import.meta.env.VITE_SUPABASE_URL?.trim();
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+// Use the production origin even when signup starts on localhost or a preview.
+function confirmationUrl(value) {
+  try {
+    const site = new URL(value?.trim());
+    if (
+      site.protocol !== "https:" ||
+      site.username ||
+      site.password ||
+      site.pathname !== "/" ||
+      site.search ||
+      site.hash ||
+      /(^|\.)localhost\.?$|^127\.|^0\.0\.0\.0$|^\[::1\]$/i.test(site.hostname)
+    )
+      return null;
+    return site.origin + "/";
+  } catch {
+    return null;
+  }
+}
+const emailRedirectTo = confirmationUrl(import.meta.env.VITE_SITE_URL);
 const badLink = /(?:#|&|\?)error=/.test(location.href);
 let client,
   user,
@@ -118,6 +138,12 @@ form.onsubmit = (event) => {
     fullname.focus();
     return;
   }
+  if (signup && !emailRedirectTo) {
+    status.className = "";
+    status.textContent =
+      "Signup is unavailable. Set VITE_SITE_URL to the live HTTPS site address.";
+    return;
+  }
   const credentials = { email: email.value.trim(), password: password.value };
   run(() =>
     signup
@@ -125,7 +151,7 @@ form.onsubmit = (event) => {
           ...credentials,
           options: {
             data: { full_name: fullname.value.trim() },
-            emailRedirectTo: location.origin + "/",
+            emailRedirectTo,
           },
         })
       : client.auth.signInWithPassword(credentials),
