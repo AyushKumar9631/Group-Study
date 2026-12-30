@@ -1,4 +1,4 @@
--- Apply after subtopics.sql, profile.sql and progress.sql.
+-- Step 7 of 7. Run after 06_progress.sql.
 begin;
 -- Separate leaderboard identifiers from Auth and session IDs.
 create table if not exists public.nook_student_keys (

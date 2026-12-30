@@ -127,7 +127,7 @@ export function createProfile(db, initial, host, nav, redirect, onUser, back) {
       if (!host.hidden) render();
     } catch {
       if (!disposed && ticket === revision && !host.hidden) {
-        root.innerHTML = `<style>${styles}</style><p>Could not load profile. Check your connection and make sure profile.sql has been applied.</p><button id="retry">Retry</button>`;
+        root.innerHTML = `<style>${styles}</style><p>Could not load profile. Check your connection and make sure sql/05_profile.sql has been applied.</p><button id="retry">Retry</button>`;
         $("#retry").onclick = load;
       }
     }

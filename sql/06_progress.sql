@@ -1,4 +1,4 @@
--- Apply after subtopics.sql in Supabase SQL Editor.
+-- Step 6 of 7. Run after 05_profile.sql.
 begin;
 create table if not exists public.nook_completions (
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,

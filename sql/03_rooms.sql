@@ -1,4 +1,4 @@
--- Run once in Supabase SQL Editor after the timer migration.
+-- Step 3 of 7. Run after 02_leaderboard.sql.
 begin;
 create table public.nook_people (
   peer uuid primary key,

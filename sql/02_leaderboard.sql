@@ -1,4 +1,4 @@
--- Apply after study.sql. Existing sessions remain the source of truth.
+-- Step 2 of 7. Run after 01_study.sql.
 begin;
 alter table public.nook_sessions
  add column if not exists section_id uuid,

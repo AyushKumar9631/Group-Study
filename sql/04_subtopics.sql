@@ -1,4 +1,4 @@
--- Run after study.sql and leaderboard.sql. Existing sessions keep their paths.
+-- Step 4 of 7. Run after 03_rooms.sql.
 begin;
 alter table public.nook_items drop constraint if exists nook_items_depth_check;
 alter table public.nook_items add constraint nook_items_depth_check check(depth between 1 and 4);

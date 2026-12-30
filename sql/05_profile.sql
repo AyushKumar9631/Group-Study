@@ -1,3 +1,4 @@
+-- Step 5 of 7. Run after 04_subtopics.sql.
 -- Profile details are private. Existing and new accounts need no backfill.
 -- The initial comes from Auth full_name, even before a profile is saved.
 begin;
