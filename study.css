@@ -170,7 +170,7 @@ b {
   font-size: 46px;
   margin: 20px 0 0;
 }
-.card span:not(.badge) {
+.card > span:not(.badge):not(.meter) {
   max-width: 68%;
   min-height: 46px;
 }
@@ -555,7 +555,7 @@ select:disabled {
   .card {
     padding: 18px 22px;
   }
-  .card span:not(.badge) {
+  .card > span:not(.badge):not(.meter) {
     min-height: 0;
   }
   .card .badge {
@@ -681,5 +681,169 @@ nav [data-act="profile"] img {
     height: 32px;
     font-size: 16px;
     margin: 0 3px;
+  }
+}
+.summary {
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 24px;
+  margin: 22px 0 18px;
+}
+.meter,
+.track,
+.track > span,
+.item-name {
+  display: block;
+}
+.meter {
+  width: 100%;
+  font-weight: 550;
+  font-size: 14px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.numbers {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.numbers > span:last-child {
+  font-weight: 750;
+}
+.scope {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 750;
+  margin-right: 18px;
+}
+.track {
+  border-radius: 20px;
+  height: 8px;
+  background: #dfeae0;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.track > span {
+  background: #40875e;
+  border-radius: inherit;
+  height: 100%;
+}
+.card .meter {
+  width: min(76%, 285px);
+  margin: 5px 0 10px;
+}
+.card .track {
+  background: #fffefaab;
+}
+.card + .card .track > span {
+  background: #ac5d36;
+}
+.card .numbers {
+  font-size: 14px;
+}
+.item-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.item-name .meter {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #456656;
+  max-width: 420px;
+}
+.item-name .track {
+  height: 6px;
+  margin-top: 5px;
+}
+.completion {
+  min-width: 155px;
+  border: 1px solid #cddcd0;
+  color: #496651;
+  background: #fafbf7;
+  font-size: 14px;
+  gap: 7px;
+  white-space: nowrap;
+  padding: 10px 14px;
+  border-radius: 24px;
+}
+.completion:disabled {
+  cursor: progress;
+}
+.completion:hover {
+  background: #edf4e9;
+}
+.completion[aria-pressed="true"] {
+  color: #1c5b38;
+  background: #dff0de;
+  border-color: #c9e1ca;
+}
+.completion[aria-pressed="true"]:hover {
+  background: #cce8ce;
+}
+.completion svg {
+  width: 18px;
+  height: 18px;
+}
+.progress-error {
+  color: #8d351e;
+  padding: 8px 12px;
+}
+@media (max-width: 680px) {
+  .summary {
+    padding: 14px 16px;
+    margin: 16px 0;
+  }
+  .scope {
+    display: block;
+    margin: 0 0 3px;
+  }
+  .summary .numbers {
+    align-items: flex-end;
+  }
+  .card .meter {
+    width: min(78%, 300px);
+    margin: 7px 0 4px;
+  }
+  .syllabus {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+  .syllabus .grow {
+    gap: 8px;
+    padding: 8px 3px;
+  }
+  .syllabus .completion {
+    order: 4;
+    width: 100%;
+    margin: 6px 0 2px;
+  }
+  .syllabus > button:not(.grow):not(.completion) {
+    padding: 9px;
+  }
+  .syllabus .grow .meter {
+    font-size: 12px;
+  }
+}
+@media (max-width: 440px) {
+  .syllabus .grow .item-name .meter {
+    margin-left: -27px;
+    width: calc(100% + 27px);
+  }
+  .syllabus .grow:has(.meter) {
+    align-items: flex-start;
+  }
+  .syllabus .grow:has(.meter) > svg {
+    margin-top: 2px;
+  }
+  .syllabus:has(.meter) {
+    align-items: flex-start;
+  }
+  .syllabus .numbers {
+    gap: 4px;
+    flex-wrap: wrap;
   }
 }

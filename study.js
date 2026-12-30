@@ -22,6 +22,8 @@ import {
   BookMarked,
   Flower2,
   Trophy,
+  Circle,
+  CircleCheck,
 } from "lucide";
 
 const courses = ["BAMS", "MBBS"];
@@ -297,6 +299,55 @@ export function openStudy(db, account, logout, emailRedirectTo) {
     board.innerHTML = '<p class="empty">Loading rankings…</p>';
     ranks();
   }
+  function meter({ done = 0, total = 0 } = {}, label = "") {
+    const percent = total ? Math.floor((100 * done) / total) : 0;
+    return `<span class="meter"><span class="numbers"><span>${label ? `<span class="scope">${esc(label)}</span>` : ""}${done} of ${total} completed</span><span>${percent}%</span></span><span class="track" aria-hidden="true"><span style="width:${percent}%"></span></span></span>`;
+  }
+  function summary(label) {
+    const counts = items.reduce(
+      (sum, row) => ({
+        done: sum.done + row.done,
+        total: sum.total + row.total,
+      }),
+      { done: 0, total: 0 },
+    );
+    return `<div class="summary" aria-live="polite">${meter(counts, label)}</div>`;
+  }
+  function completion(id, name, done) {
+    return `<button type="button" data-act="completion" data-item="${esc(id)}" aria-label="Completed · ${esc(name)}" aria-pressed="${!!done}" class="completion">${icon(done ? CircleCheck : Circle)}${done ? "Completed" : "Not completed"}</button>`;
+  }
+  async function setCompletion(button) {
+    const id = button.dataset.item;
+    const done = button.getAttribute("aria-pressed") === "true";
+    button.disabled = true;
+    try {
+      const table = db.from("nook_completions");
+      if (done)
+        await request(
+          table.delete().eq("item_id", id).eq("user_id", account.id),
+        );
+      else
+        await request(
+          table.upsert(
+            { item_id: id },
+            { onConflict: "user_id,item_id", ignoreDuplicates: true },
+          ),
+        );
+      await drawContent();
+      view
+        .querySelector('[data-item="' + id + '"]')
+        ?.focus({ preventScroll: true });
+    } catch (error) {
+      button.disabled = false;
+      const note = document.createElement("div");
+      note.setAttribute("role", "status");
+      note.className = "progress-error";
+      note.textContent =
+        "Unable to confirm this change. Refresh the page and try again.";
+      view.querySelector(".progress-error")?.remove();
+      button.closest(".syllabus,.ready").after(note);
+    }
+  }
   async function drawContent() {
     const depth = level();
     if (mode === "history") {
@@ -323,13 +374,20 @@ export function openStudy(db, account, logout, emailRedirectTo) {
         `<footer>${offset ? btn("newer", "Newer") : ""}${list.length > pageSize ? btn("older", "Older") : ""}</footer>`;
       return;
     }
+    const progress = await request(
+      db.rpc("nook_progress", {
+        p_course: path[0]?.name ?? null,
+        p_parent: current()?.id ?? null,
+      }),
+    );
+    items = progress.items;
     if (!depth) {
       const name = account.user_metadata?.full_name?.trim?.().split(/\s+/)[0];
       view.innerHTML = `<small>${icon(Leaf)} Namaste${name ? ", " + esc(name) : ""}</small><h1>What will you study today?</h1><p>Choose a course to explore your syllabus.</p>
-   <div class="courses">${courses.map((c, i) => btn("course", `${sprig(i)}<span class="badge">${icon(i ? Stethoscope : Flower2)}</span><b>${c}</b><span>${i ? "Medicine & Surgery" : "Ayurvedic Medicine & Surgery"}</span><strong>View sections ${icon(ArrowRight)}</strong>`, "card", i)).join("")}</div>`;
+   ${summary("Overall progress")}<div class="courses">${courses.map((c, i) => btn("course", `${sprig(i)}<span class="badge">${icon(i ? Stethoscope : Flower2)}</span><b>${c}</b><span>${i ? "Medicine & Surgery" : "Ayurvedic Medicine & Surgery"}</span>${meter(items.find((row) => row.id === c))}<strong>View sections ${icon(ArrowRight)}</strong>`, "card", i)).join("")}</div>`;
       return;
     }
-    items = depth === levels.length ? [] : await children(path);
+
     if (depth === 5 || (depth === 4 && !items.length)) {
       const addFirst =
         admin && depth === 4
@@ -340,18 +398,19 @@ export function openStudy(db, account, logout, emailRedirectTo) {
       view.innerHTML =
         crumb() +
         addFirst +
-        `<div class="ready"><small>${icon(Timer)} Focus timer</small><h1>${esc(current().name)}</h1>${active ? "<p>Finish the current session before starting another.</p>" : btn("start", icon(Play) + "Start timer", "solid")}</div>`;
+        `<div class="ready"><small>${icon(Timer)} Focus timer</small><h1>${esc(current().name)}</h1>${active ? "<p>Finish the current session before starting another.</p>" : btn("start", icon(Play) + "Start timer", "solid")}${completion(current().id, current().name, progress.marked)}</div>`;
       return;
     }
     const noun = levels[depth].toLowerCase();
     view.innerHTML =
       crumb() +
       `<div class="heading"><h1>${titles[depth]}</h1>${admin ? btn("add", icon(Plus) + "Add " + noun, "solid") : ""}</div>` +
+      summary(current().name) +
       (items.length
         ? items
             .map(
               (item, i) =>
-                `<div class="row">${btn("select", icon([null, BookMarked, BookOpen, Leaf, Sprout][depth]) + "<span>" + esc(item.name) + "</span>" + icon(ChevronRight), "grow", i)}${admin ? control("edit", Pencil, "Edit " + item.name, i) + control("delete", Trash2, "Delete " + item.name, i) : ""}</div>`,
+                `<div class="row syllabus">${btn("select", icon([null, BookMarked, BookOpen, Leaf, Sprout][depth]) + '<span class="item-name"><span>' + esc(item.name) + "</span>" + (item.leaf ? "" : meter(item)) + "</span>" + icon(ChevronRight), "grow", i)}${item.leaf ? completion(item.id, item.name, item.done) : ""}${admin ? control("edit", Pencil, "Edit " + item.name, i) + control("delete", Trash2, "Delete " + item.name, i) : ""}</div>`,
             )
             .join("")
         : `<div class="ready">No ${noun}s yet. ${admin ? "Add the first " + noun + " above." : "Your admin can add them here."}</div>`);
@@ -484,6 +543,8 @@ export function openStudy(db, account, logout, emailRedirectTo) {
         case "newer":
           offset -= pageSize;
           break;
+        case "completion":
+          return setCompletion(button);
         case "course":
           path = [{ name: courses[i] }];
           break;
