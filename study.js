@@ -1,3 +1,4 @@
+import { createProfile } from "./profile.js";
 import { openRoom } from "./room.js";
 import css from "./study.css?inline";
 import {
@@ -71,12 +72,12 @@ function sprig(round) {
    .join("")}</svg>`;
 }
 
-export function openStudy(db, account, logout) {
+export function openStudy(db, account, logout, emailRedirectTo) {
   const host = document.createElement("div");
   document.body.append(host);
   const root = host.attachShadow({ mode: "open" });
-  root.innerHTML = `<style>${css}</style><header><nav><button data-act="home" class="brand">${icon(Sprout)}Study Nook</button><button data-act="boards">${icon(Trophy)}Leaderboards</button><button data-act="history" aria-label="History">${icon(History)}<span>History</span></button><button data-act="logout" title="Log out" aria-label="Log out">${icon(LogOut)}</button></nav></header>
- <main><div role="alert"></div><div id="active"></div><div id="study-room"></div><div id="view">Loading your courses…</div><section id="board" hidden></section></main>
+  root.innerHTML = `<style>${css}</style><header><nav><button data-act="home" class="brand">${icon(Sprout)}Study Nook</button><button data-act="boards" aria-label="Leaderboards" title="Leaderboards">${icon(Trophy)}<span>Leaderboards</span></button><button data-act="history" aria-label="History">${icon(History)}<span>History</span></button><button data-act="profile" title="My profile" aria-label="My profile"></button><button data-act="logout" title="Log out" aria-label="Log out">${icon(LogOut)}</button></nav></header>
+ <main><div role="alert"></div><div id="active"></div><div id="profile-page" hidden></div><div id="study-room"></div><div id="view">Loading your courses…</div><section id="board" hidden></section></main>
  <dialog aria-labelledby="label"><form><h2 id="label"></h2><p></p><input maxlength="120" aria-label="Name" required autocomplete="off"><footer><button type="button" data-act="cancel">Cancel</button><button class="solid" type="submit"></button></footer></form></dialog>`;
   const $ = (s) => root.querySelector(s);
   const dialog = $("dialog"),
@@ -92,6 +93,24 @@ export function openStudy(db, account, logout) {
     busy = false,
     edit,
     disposed = false;
+  const profile = createProfile(
+    db,
+    account,
+    $("#profile-page"),
+    $('nav [data-act="profile"]'),
+    emailRedirectTo,
+    (user) => {
+      account = user;
+    },
+    () => {
+      if (!busy)
+        perform(async () => {
+          mode = previousMode;
+          await draw();
+        });
+    },
+  );
+  let previousMode = "browse";
   const level = () => path.length;
   const current = () => path.at(-1);
   const btn = (action, label, cls = "", idx = "") =>
@@ -256,6 +275,12 @@ export function openStudy(db, account, logout) {
     boardScope = null;
     board.hidden = true;
     boardPage = 0;
+    if (mode === "profile") {
+      view.replaceChildren();
+      profile.open();
+      return;
+    }
+    profile.hide();
     const focus = active && mode === "browse";
     if (mode === "boards") await showFilters();
     else if (focus) view.replaceChildren();
@@ -415,7 +440,7 @@ export function openStudy(db, account, logout) {
   };
   root.addEventListener("click", (e) => {
     const button = e.target.closest("button[data-act]");
-    if (!button || busy) return;
+    if (!button || busy || profile.saving()) return;
     const act = button.dataset.act,
       i = Number(button.dataset.i);
     perform(async () => {
@@ -435,6 +460,12 @@ export function openStudy(db, account, logout) {
           path = [];
           mode = "browse";
           return refresh();
+        case "profile":
+          if (mode !== "profile") {
+            previousMode = mode;
+            mode = "profile";
+          }
+          break;
         case "home":
           mode = "browse";
           path = [];
@@ -486,7 +517,10 @@ export function openStudy(db, account, logout) {
     });
   });
   const sync = () => {
-    if (!document.hidden && !dialog.open) perform(refresh);
+    if (!document.hidden && !dialog.open) {
+      if (mode === "profile") profile.checkEmail();
+      perform(refresh);
+    }
   };
   document.addEventListener("visibilitychange", sync);
   const polling = setInterval(() => {
@@ -498,6 +532,7 @@ export function openStudy(db, account, logout) {
     id: account.id,
     dispose() {
       disposed = true;
+      profile.dispose();
       room?.close();
       clearInterval(interval);
       clearInterval(polling);

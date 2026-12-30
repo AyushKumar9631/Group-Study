@@ -648,3 +648,38 @@ select:disabled {
     grid-column: 1 / -1;
   }
 }
+nav [data-act="profile"] {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  padding: 0;
+  overflow: hidden;
+  color: white;
+  font-size: 18px;
+  font-weight: 650;
+}
+nav [data-act="profile"]:hover,
+nav [data-act="profile"][aria-current] {
+  outline: 3px solid #b8d5b9;
+  outline-offset: 2px;
+}
+nav [data-act="profile"] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 520px) {
+  nav button[data-act="boards"] span {
+    display: none;
+  }
+  nav button[data-act="boards"] svg {
+    display: block;
+  }
+  nav [data-act="profile"] {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    margin: 0 3px;
+  }
+}

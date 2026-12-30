@@ -169,9 +169,14 @@ client?.auth.onAuthStateChange((_event, session) => {
   closeStudy = undefined;
   $("main").hidden = !!account;
   if (account) {
-    closeStudy = openStudy(client, account, async () => {
-      const { error } = await client.auth.signOut({ scope: "local" });
-      if (error) throw error;
-    });
+    closeStudy = openStudy(
+      client,
+      account,
+      async () => {
+        const { error } = await client.auth.signOut({ scope: "local" });
+        if (error) throw error;
+      },
+      emailRedirectTo,
+    );
   }
 });

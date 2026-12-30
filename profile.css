@@ -1,0 +1,300 @@
+:host {
+  display: block;
+  margin-bottom: 32px;
+  scroll-margin-top: 18px;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden],
+p:empty {
+  display: none !important;
+}
+button,
+summary,
+.hero,
+small,
+.tools,
+.password {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+button,
+summary {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+}
+button {
+  background: none;
+  border: none;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 15px;
+  justify-content: center;
+}
+button:hover {
+  background: #e3eedf;
+}
+#back {
+  padding: 6px 0;
+  margin-bottom: 15px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.hero {
+  background: #e2efdd;
+  position: relative;
+  isolation: isolate;
+  border-radius: 24px;
+  padding: 32px;
+  gap: 26px;
+  overflow: hidden;
+}
+.hero::after {
+  position: absolute;
+  content: "";
+  inset: 0 0 -20% auto;
+  width: 38%;
+  background: url("./herbs.svg") no-repeat right 0 bottom 0 / contain;
+  opacity: 0.22;
+  z-index: -1;
+}
+#avatar {
+  display: grid;
+  place-items: center;
+  color: white;
+  border-radius: 50%;
+  width: 108px;
+  height: 108px;
+  border: 4px solid #fffefa;
+  box-shadow: 0 3px 12px #25433215;
+  overflow: hidden;
+  font-size: 44px;
+  font-weight: 650;
+  flex: none;
+}
+#avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+small {
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #49715d;
+  letter-spacing: 0.1em;
+  font-size: 12px;
+}
+h1,
+h2 {
+  font:
+    normal 31px/1.13 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  margin: 6px 0;
+}
+p {
+  font-size: 14px;
+  color: #51695c;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  margin: 9px 0 0;
+}
+#address {
+  margin: 0;
+  font-size: 16px;
+}
+.layout {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+#details,
+aside {
+  background: #fffefa;
+  border: 1px solid #e0e5da;
+  padding: 28px;
+  border-radius: 22px;
+  min-width: 0;
+}
+.tools {
+  margin-top: 18px;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#pick {
+  background: #e6efde;
+}
+#remove {
+  color: #8e411f;
+}
+label {
+  display: block;
+  margin-top: 17px;
+  font-weight: 650;
+  font-size: 14px;
+  min-width: 0;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  min-width: 0;
+  height: 47px;
+  border-radius: 11px;
+  border: 1px solid #cbd8cf;
+  padding: 10px 12px;
+  background: #fffefa;
+  color: #183f34;
+  font:
+    400 16px "DM Sans Variable",
+    sans-serif;
+}
+input:focus,
+select:focus,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #558161;
+  outline-offset: 2px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.save {
+  background: #215a43;
+  color: white;
+  margin-top: 20px;
+  padding: 13px 21px;
+}
+.save:hover {
+  background: #173f34;
+}
+details {
+  border-top: 1px solid #e0e5da;
+}
+details:first-of-type {
+  margin-top: 22px;
+}
+summary {
+  padding: 18px 0;
+  font-size: 16px;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary svg:last-child {
+  margin-left: auto;
+}
+details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+details form {
+  padding-bottom: 20px;
+}
+details p:first-child {
+  margin-top: 0;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 50px;
+}
+.reveal {
+  position: absolute;
+  right: 3px;
+  top: 9px;
+  padding: 11px;
+}
+#pending {
+  background: #fae8cf;
+  border-radius: 12px;
+  padding: 13px;
+  color: #713f29;
+}
+.note {
+  font-size: 13px;
+  margin-top: 15px;
+}
+.ok {
+  color: #196139;
+}
+.error {
+  color: #9b3715;
+}
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 100%;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  #details,
+  aside {
+    padding: 20px;
+  }
+  .hero {
+    padding: 22px 16px;
+    gap: 14px;
+  }
+  #avatar {
+    width: 74px;
+    height: 74px;
+    font-size: 32px;
+  }
+  h1 {
+    font-size: 29px;
+  }
+  h2 {
+    font-size: 26px;
+  }
+  #address {
+    font-size: 14px;
+  }
+  .hero::after {
+    opacity: 0.1;
+  }
+  .save {
+    width: 100%;
+  }
+  .pair {
+    gap: 9px;
+  }
+  select {
+    padding: 8px;
+    font-size: 15px;
+  }
+  button {
+    font-size: 14px;
+    padding: 11px;
+  }
+}
+@media (max-width: 365px) {
+  .pair {
+    grid-template-columns: 100%;
+    gap: 0;
+  }
+}
