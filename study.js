@@ -24,12 +24,13 @@ import {
 } from "lucide";
 
 const courses = ["BAMS", "MBBS"];
-const levels = ["Course", "Section", "Chapter", "Topic"];
+const levels = ["Course", "Section", "Chapter", "Topic", "Subtopic"];
 const titles = [
   "Choose your course",
   "Choose a section",
   "Choose a chapter",
   "Choose a topic",
+  "Choose a subtopic",
 ];
 const icon = (shape) =>
   createElement(shape, { "aria-hidden": "true" }).outerHTML;
@@ -123,7 +124,7 @@ export function openStudy(db, account, logout) {
         (Date.parse(result.now) - Date.parse(active.running_since));
     const running = active?.running_since;
     $("#active").innerHTML = active
-      ? `<article><div><small>${running ? "Studying" : "Paused"} · ${esc(active.path[0])}</small><h3>${esc(active.path[3])}</h3><p>${esc(active.path.slice(1, 3).join(" / "))}</p></div><time></time><div class="controls">${running ? btn("pause", icon(Pause) + "Pause") : btn("resume", icon(Play) + "Resume")}${btn("finish", icon(Square) + "Finish & save", "solid")}</div></article>`
+      ? `<article><div><small>${running ? "Studying" : "Paused"} · ${esc(active.path[0])}</small><h3>${esc(active.path.at(-1))}</h3><p>${esc(active.path.slice(1, -1).join(" / "))}</p></div><time></time><div class="controls">${running ? btn("pause", icon(Pause) + "Pause") : btn("resume", icon(Play) + "Resume")}${btn("finish", icon(Square) + "Finish & save", "solid")}</div></article>`
       : "";
     tick();
     if (!disposed && room?.id !== active?.id) {
@@ -216,7 +217,7 @@ export function openStudy(db, account, logout) {
   }
   async function showFilters() {
     choices = [courses.map((name) => ({ name }))];
-    for (let d = 1; d <= 3 && d <= filters.length; d++) {
+    for (let d = 1; d < levels.length && d <= filters.length; d++) {
       const options = await children(filters.slice(0, d));
       choices.push(options);
       if (filters[d]) {
@@ -229,6 +230,7 @@ export function openStudy(db, account, logout) {
       btn("home", active ? "← Timer" : "← Courses", "back") +
       '<h1>Leaderboards</h1><div class="filters">' +
       levels
+        .slice(0, choices[4]?.length ? 5 : 4)
         .map(
           (name, d) =>
             `<label>${name}<select data-filter="${d}" ${choices[d]?.length ? "" : "disabled"}><option value="">${d === 0 ? "All courses" : "All " + name.toLowerCase() + "s"}</option>${(choices[d] || []).map((o, i) => `<option value="${i}" ${filters[d]?.name === o.name ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select></label>`,
@@ -260,7 +262,11 @@ export function openStudy(db, account, logout) {
     else await drawContent();
     if (mode === "history") return;
     boardScope = focus
-      ? { course: active.path[0], id: active.topic_id, label: active.path[3] }
+      ? {
+          course: active.path[0],
+          id: active.topic_id,
+          label: active.path.at(-1),
+        }
       : scopeOf(mode === "boards" ? filters : path);
     board.hidden = false;
     board.innerHTML = '<p class="empty">Loading rankings…</p>';
@@ -285,7 +291,7 @@ export function openStudy(db, account, logout) {
               .slice(0, pageSize)
               .map(
                 (s) =>
-                  `<div class="row"><div class="grow"><small>${esc(new Date(s.ended_at).toLocaleString())}</small><h3>${esc(s.path[3])}</h3><p>${esc(s.path.slice(0, 3).join(" / "))}</p></div><strong>${duration(s.elapsed_ms)}</strong></div>`,
+                  `<div class="row"><div class="grow"><small>${esc(new Date(s.ended_at).toLocaleString())}</small><h3>${esc(s.path.at(-1))}</h3><p>${esc(s.path.slice(0, -1).join(" / "))}</p></div><strong>${duration(s.elapsed_ms)}</strong></div>`,
               )
               .join("")
           : "<p>Your finished sessions will appear here.</p>") +
@@ -298,13 +304,20 @@ export function openStudy(db, account, logout) {
    <div class="courses">${courses.map((c, i) => btn("course", `${sprig(i)}<span class="badge">${icon(i ? Stethoscope : Flower2)}</span><b>${c}</b><span>${i ? "Medicine & Surgery" : "Ayurvedic Medicine & Surgery"}</span><strong>View sections ${icon(ArrowRight)}</strong>`, "card", i)).join("")}</div>`;
       return;
     }
-    if (depth === 4) {
+    items = depth === levels.length ? [] : await children(path);
+    if (depth === 5 || (depth === 4 && !items.length)) {
+      const addFirst =
+        admin && depth === 4
+          ? '<div class="first-child">' +
+            btn("add", icon(Plus) + "Add subtopic") +
+            "</div>"
+          : "";
       view.innerHTML =
         crumb() +
+        addFirst +
         `<div class="ready"><small>${icon(Timer)} Focus timer</small><h1>${esc(current().name)}</h1>${active ? "<p>Finish the current session before starting another.</p>" : btn("start", icon(Play) + "Start timer", "solid")}</div>`;
       return;
     }
-    items = await children(path);
     const noun = levels[depth].toLowerCase();
     view.innerHTML =
       crumb() +
@@ -313,7 +326,7 @@ export function openStudy(db, account, logout) {
         ? items
             .map(
               (item, i) =>
-                `<div class="row">${btn("select", icon([null, BookMarked, BookOpen, Leaf][depth]) + "<span>" + esc(item.name) + "</span>" + icon(ChevronRight), "grow", i)}${admin ? control("edit", Pencil, "Edit " + item.name, i) + control("delete", Trash2, "Delete " + item.name, i) : ""}</div>`,
+                `<div class="row">${btn("select", icon([null, BookMarked, BookOpen, Leaf, Sprout][depth]) + "<span>" + esc(item.name) + "</span>" + icon(ChevronRight), "grow", i)}${admin ? control("edit", Pencil, "Edit " + item.name, i) + control("delete", Trash2, "Delete " + item.name, i) : ""}</div>`,
             )
             .join("")
         : `<div class="ready">No ${noun}s yet. ${admin ? "Add the first " + noun + " above." : "Your admin can add them here."}</div>`);
@@ -330,7 +343,7 @@ export function openStudy(db, account, logout) {
       ? "Delete “" +
         item.name +
         "”" +
-        (level() < 3 ? " and everything inside it" : "") +
+        (level() < 4 ? " and everything inside it" : "") +
         "? This cannot be undone. Study records will be kept."
       : "Under " + current().name;
     input.disabled = input.hidden = remove;
