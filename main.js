@@ -53,8 +53,18 @@ function setVisible(visible) {
   createIcons({ icons: { User, Mail, Lock, Eye, EyeOff, ArrowRight } });
 }
 
+const signupBack = document.createElement("button");
+signupBack.type = "button";
+signupBack.textContent = "← Back";
+signupBack.style.cssText =
+  "font-size:15px;font-weight:650;margin-bottom:18px;padding:5px 0";
+signupBack.onclick = () => {
+  location.hash = "login";
+};
+$("h1").before(signupBack);
 function render() {
   signup = location.hash === "#signup";
+  signupBack.hidden = !signup || !!user;
   form.reset();
   setVisible(false);
   status.textContent = "";

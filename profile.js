@@ -24,7 +24,7 @@ const fullname = (u) =>
   typeof u.user_metadata?.full_name === "string"
     ? u.user_metadata.full_name.trim()
     : "";
-function avatar(node, name, photo) {
+export function avatar(node, name, photo) {
   const initial = Array.from(name.trim() || "?")[0].toUpperCase();
   node.style.backgroundColor = colors[initial.codePointAt(0) % colors.length];
   node.textContent = initial;
@@ -155,7 +155,7 @@ export function createProfile(db, initial, host, nav, redirect, onUser, back) {
       <label>Study year<select name="study_year"><option value="">Select year</option>${[1, 2, 3, 4, 5].map((n) => `<option value="${n}">Year ${n}</option>`).join("")}<option>Internship</option><option>Graduated</option></select></label>
     </div>
     <label>College<input name="college" placeholder="Your college or university" maxlength="120" autocomplete="organization"></label>
-    <p class="note">Only your first name appears in study rooms and rankings. Your photo and other profile details are private.</p>
+    <p class="note">Signed-in students can open your leaderboard profile to see your name, photo, course, study year, college, study totals and progress. Your birth date and email stay private.</p>
     <button class="save">Save changes</button><p role="status"></p>
    </form>
    <aside><h2>Account security</h2>

@@ -260,3 +260,23 @@ textarea {
   font-size: 12px;
   color: #597065;
 }
+/* Keep microphone controls visible when browsing during an active session. */
+:host([compact]) .chat,
+:host([compact]) #online,
+:host([compact]) .title {
+  display: none;
+}
+:host([compact]) .people {
+  grid-column: 1/-1;
+  padding: 10px 16px;
+}
+:host([compact]) .people:has(#join:not([hidden])) {
+  display: none;
+}
+:host([compact]) section:has(#join:not([hidden])) {
+  display: none;
+}
+:host([compact]) .controls {
+  max-width: 300px;
+  margin: auto;
+}

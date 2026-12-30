@@ -847,3 +847,213 @@ nav [data-act="profile"] img {
     flex-wrap: wrap;
   }
 }
+#navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#navigation:not(:empty) {
+  margin-bottom: 16px;
+}
+.go-back {
+  padding: 8px 10px;
+  color: #265a46;
+}
+.go-back svg {
+  width: 18px;
+}
+.student-link {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 5px 9px 5px 4px;
+  gap: 12px;
+  max-width: 100%;
+  font-size: 16px;
+  min-height: 44px;
+}
+.student-link:hover .student-name,
+.student-link:focus-visible .student-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.student-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.portrait {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  background: #356951;
+  color: #fff;
+  border-radius: 50%;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#board tbody td {
+  padding-block: 9px;
+}
+#student-dialog {
+  border: 0;
+  box-shadow: 0 20px 100px #102c2440;
+  width: min(94vw, 630px);
+  padding: 24px;
+  max-height: 90svh;
+  overscroll-behavior: contain;
+  border-radius: 26px;
+  background: #faf9f3;
+}
+#student-dialog::backdrop {
+  background: #0c2b238a;
+  backdrop-filter: blur(3px);
+}
+#close-student {
+  margin-bottom: 14px;
+}
+.student-hero {
+  border-radius: 19px;
+  padding: 25px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  background: #e1efdd;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.student-hero:after {
+  content: "";
+  position: absolute;
+  inset: 0 -4% -16% auto;
+  width: 40%;
+  z-index: -1;
+  background: url("./herbs.svg") no-repeat bottom right/contain;
+  opacity: 0.19;
+}
+.student-hero .portrait {
+  width: 90px;
+  height: 90px;
+  font-size: 38px;
+  border: 3px solid #fff;
+}
+.student-hero > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.student-hero h2 {
+  margin: 6px 0;
+  font-size: 36px;
+}
+.student-hero p {
+  font-size: 15px;
+  color: #3d594f;
+}
+#student-dialog dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 18px 0;
+  padding: 18px 8px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffefa;
+}
+#student-dialog dl div + div {
+  border-left: 1px solid var(--line);
+}
+#student-dialog dt {
+  font-size: 13px;
+  color: #566d61;
+}
+#student-dialog dd {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.student-progress {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffefa;
+}
+.student-progress .meter + .meter {
+  margin-top: 20px;
+}
+.student-progress .meter:first-child {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+.student-progress .meter:first-child .track {
+  height: 11px;
+}
+.student-progress .meter:nth-child(3) .track > span {
+  background: #b0693e;
+}
+@media (max-width: 650px) {
+  .student-link {
+    font-size: 14px;
+    padding: 4px 0;
+    gap: 7px;
+  }
+  .student-link .portrait {
+    width: 31px;
+    height: 31px;
+    font-size: 14px;
+  }
+  #board td:nth-child(2) {
+    padding-inline: 3px;
+  }
+  #student-dialog {
+    padding: 14px;
+    border-radius: 18px;
+  }
+  .student-hero {
+    padding: 16px 12px;
+    gap: 11px;
+  }
+  .student-hero .portrait {
+    width: 62px;
+    height: 62px;
+    font-size: 26px;
+  }
+  .student-hero h2 {
+    font-size: 26px;
+  }
+  .student-hero small {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    gap: 5px;
+  }
+  .student-hero p {
+    font-size: 13px;
+  }
+  #student-dialog dl {
+    padding: 14px 0;
+    gap: 0;
+    grid-template-columns: 1fr 1.3fr 1fr;
+  }
+  #student-dialog dt {
+    font-size: 11px;
+    min-height: 34px;
+    display: grid;
+    align-items: center;
+  }
+  #student-dialog dd {
+    font-size: 15px;
+  }
+  .student-progress {
+    padding: 14px;
+  }
+}
